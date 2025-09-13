@@ -21,6 +21,15 @@ services:
     ports:
       - "8000:8000"
 
+  api:
+    build: ./backend/api
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-conexaerp}
+    depends_on:
+      - postgres
+    ports:
+      - "8001:8000"
+
 volumes:
   db-data:
-

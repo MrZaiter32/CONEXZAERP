@@ -1,7 +1,7 @@
 CONEXZAERP
 ===========
 
-Base mínima del proyecto con un servicio de identidad (FastAPI) y orquestación con Docker Compose.
+Monorepo base con dos servicios FastAPI: `identity` (placeholder) y `api` (ERP básico: productos, clientes, proveedores, almacenes, inventario).
 
 Requisitos
 - Docker y Docker Compose
@@ -14,22 +14,29 @@ Configuración
 
 Levantar el entorno
 - `docker compose up -d --build`
-- Identity API: http://localhost:8000
-  - Healthcheck: http://localhost:8000/health
+- Identity API: http://localhost:8000 (Health: `/health`)
+- ERP API: http://localhost:8001 (Health: `/health`)
+
+Endpoints destacados (ERP API)
+- Productos: `GET/POST /products`, `GET/PUT/DELETE /products/{id}`
+- Clientes: `GET/POST /customers`, `GET /customers/{id}`
+- Proveedores: `GET/POST /suppliers`, `GET /suppliers/{id}`
+- Almacenes: `GET/POST /warehouses`, `GET /warehouses/{id}`
+- Inventario: `GET /inventory/items`, `POST /inventory/movements (IN/OUT)`
 
 Estructura
-- `backend/identity`: Servicio FastAPI
-  - `app.py`: aplicación principal (`uvicorn app:app`)
-  - `Dockerfile`: imagen con usuario no privilegiado
-  - `.dockerignore`: excluye archivos innecesarios
-- `docker-compose.yml`: Identity + Postgres
+- `backend/identity`: Servicio FastAPI (placeholder)
+  - `app.py`, `Dockerfile`, `.dockerignore`, `requirements.txt`
+- `backend/api`: Servicio FastAPI + SQLAlchemy
+  - `app.py`, `models.py`, `schemas.py`, `db.py`, `routers/`
+  - `Dockerfile`, `.dockerignore`, `requirements.txt`
+- `docker-compose.yml`: Postgres + servicios
 - `.env.example`: variables de entorno (no subir `.env`)
 
 Desarrollo local (opcional)
-- Instala dependencias del servicio Identity: `pip install -r backend/identity/requirements.txt`
-- Ejecuta: `uvicorn backend.identity.app:app --reload` (o entrar a `backend/identity` y `uvicorn app:app --reload`)
+- API: `pip install -r backend/api/requirements.txt` y `uvicorn backend.api.app:app --reload`
+- Identity: `pip install -r backend/identity/requirements.txt` y `uvicorn backend.identity.app:app --reload`
 
-Notas de seguridad
-- No publiques contraseñas reales en el repositorio.
-- El contenedor de Identity corre como usuario sin privilegios.
-
+Notas
+- Las tablas se crean automáticamente al iniciar la API (demo). Para producción, usar migraciones (Alembic).
+- Ambas imágenes corren como usuario sin privilegios.
